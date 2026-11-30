@@ -1,0 +1,20 @@
+{
+  "summary": "Metnin 2-3 cümlelik net özeti",
+  "key_points": [
+    "ana fikir 1",
+    "ana fikir 2"
+  ],
+  "action_items": [
+    {
+      "task": "yapilacak görev tanimi",
+      "owner": "belirtilmemiş",
+      "priority": "Medium"
+    }
+  ],
+  "decisions": [
+    "alinan karar 1"
+  ],
+  "missing_info": [
+    "metinde net olmayan veya eksik kalan bilgi"
+  ]
+}
