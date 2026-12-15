@@ -5,9 +5,9 @@ Analyzes messy lecture, meeting and project notes with the Gemini API and return
 ## Setup (PowerShell, from the repository root)
 
 ```powershell
-pip install google-genai pydantic
+pip install google-genai pydantic python-dotenv
 $env:GEMINI_API_KEY = "your_key"
-python ai_service/ai_service.py
+python ai/ai_service.py
 ```
 
 Never put the API key in the code or the Git repository.
@@ -15,7 +15,7 @@ Never put the API key in the code or the Git repository.
 ## Usage in the backend
 
 ```python
-from ai_service.ai_service import analyze_text
+from ai.ai_service import analyze_text
 
 result = analyze_text("Ahmet will prepare the sample SQL queries.")
 ```
@@ -61,5 +61,3 @@ The prompt is in `SYSTEM_INSTRUCTION` in `ai_service.py`. Nothing may be invente
 3. Very short text
 4. Messy bullet list
 5. Empty text (expects `ValueError`)
-
-Pending: test with the 3 sample texts from the Customer Representative.
