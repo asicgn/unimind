@@ -26,13 +26,30 @@ def normalize_analysis_output(raw_output: Any, source_text: str) -> dict[str, An
     }
 
 
+def _fallback_analysis(cleaned_text: str) -> dict[str, Any]:
+    return normalize_analysis_output(
+        {
+            "summary": cleaned_text[:200] or "AI service unavailable; fallback response returned.",
+            "key_points": [],
+            "action_items": [],
+            "decisions": [],
+            "missing_info": ["AI service fallback was used."],
+        },
+        cleaned_text,
+    )
+
+
 def analyze_with_ai_service(text: str) -> dict[str, Any]:
-    cleaned_text = text.strip()
-    draft_result = {
-        "summary": cleaned_text[:200],
-        "key_points": [],
-        "action_items": [],
-        "decisions": [],
-        "missing_info": [],
-    }
-    return normalize_analysis_output(draft_result, cleaned_text)
+    cleaned_text = (text or "").strip()
+    try:
+        # Esra'nın ai/ fonksiyonu hazır olduğunda burada çağır
+        draft_result = {
+            "summary": cleaned_text[:200],
+            "key_points": [],
+            "action_items": [],
+            "decisions": [],
+            "missing_info": [],
+        }
+        return normalize_analysis_output(draft_result, cleaned_text)
+    except Exception:
+        return _fallback_analysis(cleaned_text)
