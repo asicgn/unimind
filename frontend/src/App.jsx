@@ -4,10 +4,42 @@ import "./App.css";
 
 const API_URL = "http://127.0.0.1:8000/api/analyze";
 
+// Her ornek; ozet, ana fikirler, gorevler (sorumlu + oncelik), kararlar ve
+// eksik bilgiler bolumlerinin HEPSINI dolduracak icerik tasir.
 const examples = [
-  "Yapay zeka, bilgisayarların insan zekasını taklit ederek öğrenmesini, problem çözmesini ve karar vermesini sağlayan teknolojidir.",
-  "Veri madenciliği, büyük veri kümeleri içerisinden anlamlı bilgiler ve gizli örüntüler keşfetme sürecidir.",
-  "Makine öğrenmesi, bilgisayarların açıkça programlanmadan verilerden öğrenmesini sağlayan yapay zeka alanıdır."
+  {
+    label: "Proje Toplantısı",
+    text: `UniMind Proje Toplantısı Notları
+Bugün bir sonraki demo öncesi yapılacakları konuştuk. Takım, demodan önce önce mevcut hataları düzeltmeye karar verdi. Ayrıca veritabanı yerine şimdilik sadece JSON döndürülmesi kararlaştırıldı.
+Görevler:
+- Efe, backend API testlerini cuma gününe kadar tamamlayacak. Bu iş acil, yüksek öncelikli.
+- Asiye ana sayfa tasarımını gelecek haftaya kadar güncelleyecek, orta öncelikli.
+- Esra farklı örnek metinlerle AI analiz sonuçlarını test edecek, düşük öncelikli.
+- Sunum dosyasının düzenlenmesi gerekiyor ama kimin yapacağı konuşulmadı.
+Demo tarihi henüz kesinleşmedi. Logo tasarımını kimin yapacağı da belli değil.`
+  },
+  {
+    label: "Ders Notu",
+    text: `Veritabanı Sistemleri Ders Notu
+Bugünkü derste normalizasyon konusunu işledik. 1NF, 2NF ve 3NF kurallarının veri tekrarını önlemek için temel olduğu vurgulandı. Hoca, ilişkisel veritabanlarının tutarlılık açısından NoSQL'e göre daha uygun olduğunu söyledi.
+Ödev ve görevler:
+- Ahmet örnek SQL sorgularını cuma gününe kadar hazırlayacak, bu iş acil.
+- Grup olarak gelecek haftaki laboratuvarda ER diyagramı çizeceğiz.
+- Zeynep normalizasyon özetini perşembeye kadar paylaşacak, orta öncelikli.
+Proje grubu NoSQL yerine ilişkisel veritabanı kullanmaya karar verdi. Ayrıca raporun İngilizce yazılması kararlaştırıldı.
+ER diyagramının teslim saati henüz belli değil. Laboratuvarın hangi sınıfta yapılacağı da açıklanmadı.`
+  },
+  {
+    label: "Araştırma Planı",
+    text: `Yapay Zeka Araştırma Ödevi Planı
+Derste yapay zekanın eğitimde kullanımı anlatıldı. Yapay zeka öğrencilerin kendi hızında öğrenmesine yardım edebilir, ancak veri gizliliği ve hatalı sonuçlar konusunda endişeler var. Makine öğrenmesinin yapay zekanın önemli bir parçası olduğu belirtildi.
+Yapılacaklar:
+- İsa ödev için iki akademik makale bulacak, son tarih gelecek çarşamba, yüksek öncelikli.
+- Süleyman veri gizliliği konusunda kısa bir özet hazırlayacak, orta öncelikli.
+- Zafer kaynakçayı APA formatına göre düzenleyecek, düşük öncelikli.
+Ekip ödevde eğitim alanına odaklanmaya karar verdi. Sunumun 10 dakikayı geçmemesi kararlaştırıldı.
+Ödevin kaç sayfa olacağı belirtilmedi. Sunumun hangi gün yapılacağı da henüz netleşmedi.`
+  }
 ];
 
 function App() {
@@ -191,13 +223,14 @@ ${result.missingInfo.join("\n")}
             {examples.map((example, index) => (
               <button
                 key={index}
+                title={example.label}
                 onClick={() => {
-                  setText(example);
+                  setText(example.text);
                   setResult(null);
                   setError("");
                 }}
               >
-                Örnek {index + 1}
+                {example.label}
               </button>
             ))}
           </div>
