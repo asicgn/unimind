@@ -1,55 +1,69 @@
+import os
+import sys
+from pathlib import Path
 from typing import Any
 
+# Proje kökünü (unimind/) import yoluna ekle ki `ai.ai_service` her yerden bulunsun
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-def normalize_analysis_output(raw_output: Any, source_text: str) -> dict[str, Any]:
-    if not isinstance(raw_output, dict):
-        return {
-            "summary": source_text[:200],
-            "key_points": [],
-            "action_items": [],
-            "decisions": [],
-            "missing_info": [],
-        }
+try:
+    from ai.ai_service import analyze_text as _gemini_analyze_text
+except Exception:
+    _gemini_analyze_text = None
 
-    summary = raw_output.get("summary")
-    key_points = raw_output.get("key_points")
-    action_items = raw_output.get("action_items")
-    decisions = raw_output.get("decisions")
-    missing_info = raw_output.get("missing_info")
 
+REQUIRED_KEYS = (
+    "summary",
+    "key_points",
+    "action_items",
+    "decisions",
+    "missing_info",
+)
+
+
+def _fallback_analysis(text: str) -> dict[str, Any]:
+    cleaned = " ".join(text.strip().split())
+    summary = cleaned[:240] + ("..." if len(cleaned) > 240 else "")
     return {
-        "summary": summary if isinstance(summary, str) and summary.strip() else source_text[:200],
-        "key_points": key_points if isinstance(key_points, list) else [],
-        "action_items": action_items if isinstance(action_items, list) else [],
-        "decisions": decisions if isinstance(decisions, list) else [],
-        "missing_info": missing_info if isinstance(missing_info, list) else [],
+        "summary": summary,
+        "key_points": [],
+        "action_items": [],
+        "decisions": [],
+        "missing_info": [],
     }
 
 
-def _fallback_analysis(cleaned_text: str) -> dict[str, Any]:
-    return normalize_analysis_output(
-        {
-            "summary": cleaned_text[:200] or "AI service unavailable; fallback response returned.",
-            "key_points": [],
-            "action_items": [],
-            "decisions": [],
-            "missing_info": ["AI service fallback was used."],
-        },
-        cleaned_text,
-    )
+def normalize_analysis_output(raw: Any, fallback_text: str) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        return _fallback_analysis(fallback_text)
+
+    summary = raw.get("summary")
+    if not isinstance(summary, str) or not summary.strip():
+        summary = fallback_text.strip()
+
+    normalized: dict[str, Any] = {"summary": summary.strip()}
+    for key in ("key_points", "action_items", "decisions", "missing_info"):
+        val = raw.get(key)
+        if isinstance(val, list):
+            normalized[key] = [str(item).strip() for item in val if str(item).strip()]
+        else:
+            normalized[key] = []
+    return normalized
 
 
-def analyze_with_ai_service(text: str) -> dict[str, Any]:
-    cleaned_text = (text or "").strip()
+def analyze_text_safe(text: str) -> dict[str, Any]:
+    if not text or not text.strip():
+        raise ValueError("Input text cannot be empty.")
+
+    if _gemini_analyze_text is None:
+        return _fallback_analysis(text)
+
     try:
-        # Esra'nın ai/ fonksiyonu hazır olduğunda burada çağır
-        draft_result = {
-            "summary": cleaned_text[:200],
-            "key_points": [],
-            "action_items": [],
-            "decisions": [],
-            "missing_info": [],
-        }
-        return normalize_analysis_output(draft_result, cleaned_text)
+        raw_result = _gemini_analyze_text(text)
+        return normalize_analysis_output(raw_result, text)
     except Exception:
-        return _fallback_analysis(cleaned_text)
+        return _fallback_analysis(text)
+
+analyze_with_ai_service = analyze_text_safe
