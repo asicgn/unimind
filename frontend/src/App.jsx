@@ -67,10 +67,14 @@ function App() {
         uniqueCount: uniqueWords.size,
         average,
         summary: data.summary,
-        keyPoints: data.key_points,
-        actionItems: data.action_items,
-        decisions: data.decisions,
-        missingInfo: data.missing_info
+        keyPoints: data.key_points ?? [],
+        actionItems: (data.action_items ?? []).map(item =>
+          typeof item === "string"
+            ? { task: item, owner: "Not specified", priority: "Not specified" }
+            : item
+        ),
+        decisions: data.decisions ?? [],
+        missingInfo: data.missing_info ?? []
       });
 
     } catch (err) {
