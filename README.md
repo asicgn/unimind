@@ -5,6 +5,9 @@ AI-Powered Unstructured Note & Source Organizer
 
 Gerekenler: Python 3.10+, Node.js 20+ ve bir Gemini API anahtari.
 
+### En kolay yol
+`baslat.bat` dosyasina cift tiklayin: Python/Node kontrolu, `.env`, paket kurulumu ve iki sunucuyu baslatma islerini kendisi yapar. Elle kurmak isterseniz asagidaki adimlari izleyin.
+
 ### 1) API anahtari
 Proje kokunde `.env.example` dosyasini `.env` olarak kopyalayin ve anahtarinizi yazin:
 
