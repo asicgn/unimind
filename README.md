@@ -12,6 +12,9 @@ Requirements: Python 3.10+, Node.js 20+ and a Gemini API key.
 Double-click `start.bat`. It checks Python/Node, creates `.env`, installs the
 packages and starts both servers. To set things up manually, follow the steps below.
 
+To get the team's latest changes later, double-click `update.bat`. It pulls from
+GitHub and re-installs packages only when their files changed.
+
 ### 1) API key
 Copy `.env.example` to `.env` in the project root and add your key:
 
