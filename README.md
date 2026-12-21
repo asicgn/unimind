@@ -1,24 +1,28 @@
-# unimind
+# UniMind
 AI-Powered Unstructured Note & Source Organizer
 
-## Kurulum ve Calistirma (Windows / PowerShell)
+UniMind turns messy lecture, meeting and project notes into a structured summary,
+key points, action items (with owner and priority), decisions and missing information.
 
-Gerekenler: Python 3.10+, Node.js 20+ ve bir Gemini API anahtari.
+## Setup and Run (Windows / PowerShell)
 
-### En kolay yol
-`baslat.bat` dosyasina cift tiklayin: Python/Node kontrolu, `.env`, paket kurulumu ve iki sunucuyu baslatma islerini kendisi yapar. Elle kurmak isterseniz asagidaki adimlari izleyin.
+Requirements: Python 3.10+, Node.js 20+ and a Gemini API key.
 
-### 1) API anahtari
-Proje kokunde `.env.example` dosyasini `.env` olarak kopyalayin ve anahtarinizi yazin:
+### Easiest way
+Double-click `start.bat`. It checks Python/Node, creates `.env`, installs the
+packages and starts both servers. To set things up manually, follow the steps below.
+
+### 1) API key
+Copy `.env.example` to `.env` in the project root and add your key:
 
 ```powershell
 copy .env.example .env
 notepad .env
 ```
 
-`.env` dosyasi `.gitignore` icinde, GitHub'a gonderilmez.
+`.env` is listed in `.gitignore`, so it is never pushed to GitHub.
 
-### 2) Backend (FastAPI) - 1. terminal
+### 2) Backend (FastAPI) - terminal 1
 
 ```powershell
 python -m venv .venv
@@ -28,9 +32,9 @@ cd backend
 uvicorn main:app --reload --port 8000
 ```
 
-Kontrol: http://127.0.0.1:8000/health -> `{"status":"ok"}`, API dokumani: http://127.0.0.1:8000/docs
+Check: http://127.0.0.1:8000/health returns `{"status":"ok"}`. API docs: http://127.0.0.1:8000/docs
 
-### 3) Frontend (React + Vite) - 2. terminal
+### 3) Frontend (React + Vite) - terminal 2
 
 ```powershell
 cd frontend
@@ -38,13 +42,13 @@ npm install
 npm run dev
 ```
 
-Tarayicida http://localhost:5173 adresini acin.
+Open http://localhost:5173 in your browser.
 
-### Sik karsilasilan hatalar
+### Common errors
 
-| Ekranda gorunen | Sebep / Cozum |
+| Message on screen | Cause / Fix |
 |---|---|
-| "Backend sunucusuna baglanilamadi" | Backend calismiyor. 2. adimi kontrol edin. |
-| "AI servisi yuklenemedi" | `pip install -r backend\requirements.txt` calistirilmamis. |
-| "GEMINI_API_KEY tanimli degil" | Kokte `.env` yok veya anahtar bos. |
-| "Gemini analizi basarisiz: ..." | Anahtar gecersiz, kota dolmus ya da internet yok. Detay mesajda. |
+| "Could not connect to the backend server" | The backend is not running. Check step 2. |
+| "Could not load the AI service" | `pip install -r backend\requirements.txt` was not run. |
+| "GEMINI_API_KEY is not set" | There is no `.env` in the root, or the key is empty. |
+| "Gemini analysis failed: ..." | Invalid key, quota exceeded or no internet. Details are in the message. |

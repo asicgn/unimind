@@ -4,41 +4,41 @@ import "./App.css";
 
 const API_URL = "http://127.0.0.1:8000/api/analyze";
 
-// Her ornek; ozet, ana fikirler, gorevler (sorumlu + oncelik), kararlar ve
-// eksik bilgiler bolumlerinin HEPSINI dolduracak icerik tasir.
+// Each example contains content for EVERY result section: summary, key points,
+// action items (owner + priority), decisions and missing info.
 const examples = [
   {
-    label: "Proje Toplantısı",
-    text: `UniMind Proje Toplantısı Notları
-Bugün bir sonraki demo öncesi yapılacakları konuştuk. Takım, demodan önce önce mevcut hataları düzeltmeye karar verdi. Ayrıca veritabanı yerine şimdilik sadece JSON döndürülmesi kararlaştırıldı.
-Görevler:
-- Efe, backend API testlerini cuma gününe kadar tamamlayacak. Bu iş acil, yüksek öncelikli.
-- Asiye ana sayfa tasarımını gelecek haftaya kadar güncelleyecek, orta öncelikli.
-- Esra farklı örnek metinlerle AI analiz sonuçlarını test edecek, düşük öncelikli.
-- Sunum dosyasının düzenlenmesi gerekiyor ama kimin yapacağı konuşulmadı.
-Demo tarihi henüz kesinleşmedi. Logo tasarımını kimin yapacağı da belli değil.`
+    label: "Project Meeting",
+    text: `UniMind Project Meeting Notes
+Today we discussed what needs to be done before the next demo. The team decided to fix the existing bugs first, before adding new features. We also agreed to return plain JSON instead of using a database for now.
+Tasks:
+- Efe will finish the backend API tests by Friday. This is urgent, high priority.
+- Asiye will update the home page design by next week, medium priority.
+- Esra will test the AI analysis results with different sample texts, low priority.
+- The presentation file needs editing, but nobody discussed who will do it.
+The demo date is not confirmed yet. It is also unclear who will design the logo.`
   },
   {
-    label: "Ders Notu",
-    text: `Veritabanı Sistemleri Ders Notu
-Bugünkü derste normalizasyon konusunu işledik. 1NF, 2NF ve 3NF kurallarının veri tekrarını önlemek için temel olduğu vurgulandı. Hoca, ilişkisel veritabanlarının tutarlılık açısından NoSQL'e göre daha uygun olduğunu söyledi.
-Ödev ve görevler:
-- Ahmet örnek SQL sorgularını cuma gününe kadar hazırlayacak, bu iş acil.
-- Grup olarak gelecek haftaki laboratuvarda ER diyagramı çizeceğiz.
-- Zeynep normalizasyon özetini perşembeye kadar paylaşacak, orta öncelikli.
-Proje grubu NoSQL yerine ilişkisel veritabanı kullanmaya karar verdi. Ayrıca raporun İngilizce yazılması kararlaştırıldı.
-ER diyagramının teslim saati henüz belli değil. Laboratuvarın hangi sınıfta yapılacağı da açıklanmadı.`
+    label: "Lecture Note",
+    text: `Database Systems Lecture Notes
+In today's class we covered normalization. It was stressed that 1NF, 2NF and 3NF are essential to avoid data redundancy. The instructor said relational databases are better than NoSQL for consistency.
+Assignments and tasks:
+- Ahmet will prepare the sample SQL queries by Friday, this is urgent.
+- As a group, we will draw an ER diagram in next week's lab.
+- Zeynep will share a normalization summary by Thursday, medium priority.
+The project group decided to use a relational database instead of NoSQL. It was also agreed that the report will be written in English.
+The submission time for the ER diagram is not clear yet. The lab classroom was not announced either.`
   },
   {
-    label: "Araştırma Planı",
-    text: `Yapay Zeka Araştırma Ödevi Planı
-Derste yapay zekanın eğitimde kullanımı anlatıldı. Yapay zeka öğrencilerin kendi hızında öğrenmesine yardım edebilir, ancak veri gizliliği ve hatalı sonuçlar konusunda endişeler var. Makine öğrenmesinin yapay zekanın önemli bir parçası olduğu belirtildi.
-Yapılacaklar:
-- İsa ödev için iki akademik makale bulacak, son tarih gelecek çarşamba, yüksek öncelikli.
-- Süleyman veri gizliliği konusunda kısa bir özet hazırlayacak, orta öncelikli.
-- Zafer kaynakçayı APA formatına göre düzenleyecek, düşük öncelikli.
-Ekip ödevde eğitim alanına odaklanmaya karar verdi. Sunumun 10 dakikayı geçmemesi kararlaştırıldı.
-Ödevin kaç sayfa olacağı belirtilmedi. Sunumun hangi gün yapılacağı da henüz netleşmedi.`
+    label: "Research Plan",
+    text: `AI Research Assignment Plan
+In class we talked about the use of artificial intelligence in education. AI can help students learn at their own pace, but there are concerns about data privacy and incorrect results. Machine learning was described as an important part of AI.
+To do:
+- Isa will find two academic articles for the assignment, the deadline is next Wednesday, high priority.
+- Suleyman will prepare a short summary on data privacy, medium priority.
+- Zafer will format the references in APA style, low priority.
+The team decided to focus the assignment on education. It was agreed that the presentation will not exceed 10 minutes.
+The required page count was not specified. The presentation day is not confirmed yet.`
   }
 ];
 
@@ -51,7 +51,7 @@ function App() {
 
   const analyzeText = async () => {
     if (text.trim().length < 20) {
-      setError("Lütfen analiz için en az 20 karakter girin.");
+      setError("Please enter at least 20 characters to analyze.");
       return;
     }
 
@@ -76,7 +76,7 @@ function App() {
       if (!response.ok) {
         throw new Error(
           data.error || data.detail || data.message ||
-          `Sunucu hatası: ${response.status}`
+          `Server error: ${response.status}`
         );
       }
 
@@ -114,7 +114,7 @@ function App() {
 
       setError(
         err.message === "Failed to fetch"
-          ? "Backend sunucusuna bağlanılamadı. Backend'in çalıştığından emin olun."
+          ? "Could not connect to the backend server. Make sure the backend is running."
           : err.message
       );
     } finally {
@@ -126,36 +126,36 @@ function App() {
     if (!result) return;
 
     const output = `
-UniMind - AI Metin Analizi
+UniMind - AI Text Analysis
 
-Kelime Sayısı: ${result.wordCount}
-Cümle Sayısı: ${result.sentenceCount}
-Benzersiz Kelime: ${result.uniqueCount}
-Ortalama Kelime/Cümle: ${result.average}
+Word Count: ${result.wordCount}
+Sentence Count: ${result.sentenceCount}
+Unique Words: ${result.uniqueCount}
+Average Words/Sentence: ${result.average}
 
-ÖZET:
+SUMMARY:
 ${result.summary}
 
-ANA FİKİRLER:
+KEY POINTS:
 ${result.keyPoints.join("\n")}
 
-GÖREV LİSTESİ:
+ACTION ITEMS:
 ${result.actionItems.map(item =>
-  `Görev: ${item.task}\nSorumlu: ${item.owner}\nÖncelik: ${item.priority}`
+  `Task: ${item.task}\nOwner: ${item.owner}\nPriority: ${item.priority}`
 ).join("\n\n")}
 
-ALINAN KARARLAR:
+DECISIONS:
 ${result.decisions.join("\n")}
 
-EKSİK BİLGİLER:
+MISSING INFO:
 ${result.missingInfo.join("\n")}
 `;
 
     try {
       await navigator.clipboard.writeText(output);
-      setCopyMessage("Sonuçlar kopyalandı!");
+      setCopyMessage("Results copied!");
     } catch {
-      setCopyMessage("Kopyalama başarısız oldu.");
+      setCopyMessage("Copy failed.");
     }
   };
 
@@ -177,22 +177,22 @@ ${result.missingInfo.join("\n")}
           </div>
 
           <h1>
-            Bilgiyi keşfet,
+            Discover knowledge,
             <br />
-            <span>öğrenmeyi kolaylaştır.</span>
+            <span>make learning easier.</span>
           </h1>
 
           <p>
-            Metinlerini analiz et, önemli noktaları keşfet ve
-            bilgiyi daha anlaşılır hale getir.
+            Analyze your notes, find the key points and
+            turn messy text into clear, organized knowledge.
           </p>
         </section>
 
         <section className="workspace">
           <div className="section-heading">
             <div>
-              <h2>Metin Analizi</h2>
-              <p>Analiz etmek istediğin metni aşağıya gir.</p>
+              <h2>Text Analysis</h2>
+              <p>Enter the text you want to analyze below.</p>
             </div>
             <span className="ai-badge">✦ AI ASSISTED</span>
           </div>
@@ -204,21 +204,21 @@ ${result.missingInfo.join("\n")}
                 setText(e.target.value);
                 setError("");
               }}
-              placeholder="Metnini buraya yaz veya yapıştır..."
+              placeholder="Type or paste your text here..."
             />
 
             <div className="input-footer">
-              <span>{text.length} karakter</span>
+              <span>{text.length} characters</span>
               <span>
                 {text.trim()
                   ? text.trim().split(/\s+/).length
-                  : 0} kelime
+                  : 0} words
               </span>
             </div>
           </div>
 
           <div className="examples">
-            <span>ÖRNEK METİNLER:</span>
+            <span>SAMPLE TEXTS:</span>
 
             {examples.map((example, index) => (
               <button
@@ -247,16 +247,16 @@ ${result.missingInfo.join("\n")}
             disabled={loading}
           >
             {loading ? (
-              <>Analiz ediliyor...</>
+              <>Analyzing...</>
             ) : (
-              <>✦ Metni Analiz Et <span>→</span></>
+              <>✦ Analyze Text <span>→</span></>
             )}
           </button>
 
           {loading && (
             <div className="loading-area">
               <div className="loader"></div>
-              <p>Yapay zeka metnini analiz ediyor...</p>
+              <p>AI is analyzing your text...</p>
             </div>
           )}
 
@@ -265,16 +265,16 @@ ${result.missingInfo.join("\n")}
               <div className="result-heading">
                 <div>
                   <span className="result-tag">
-                    ANALİZ TAMAMLANDI
+                    ANALYSIS COMPLETE
                   </span>
-                  <h2>Analiz Sonuçları</h2>
+                  <h2>Analysis Results</h2>
                 </div>
 
                 <button
                   className="copy-button"
                   onClick={copyResult}
                 >
-                  <span>▣</span> Sonuçları Kopyala
+                  <span>▣</span> Copy Results
                 </button>
               </div>
 
@@ -282,33 +282,33 @@ ${result.missingInfo.join("\n")}
 
               <div className="stats-grid">
                 <div className="stat-card">
-                  <span>Kelime Sayısı</span>
+                  <span>Word Count</span>
                   <strong>{result.wordCount}</strong>
                 </div>
 
                 <div className="stat-card">
-                  <span>Cümle Sayısı</span>
+                  <span>Sentence Count</span>
                   <strong>{result.sentenceCount}</strong>
                 </div>
 
                 <div className="stat-card">
-                  <span>Benzersiz Kelime</span>
+                  <span>Unique Words</span>
                   <strong>{result.uniqueCount}</strong>
                 </div>
 
                 <div className="stat-card">
-                  <span>Kelime / Cümle</span>
+                  <span>Words / Sentence</span>
                   <strong>{result.average}</strong>
                 </div>
               </div>
 
               <div className="result-card">
-                <h3>✦ Metin Özeti</h3>
+                <h3>✦ Summary</h3>
                 <p>{result.summary}</p>
               </div>
 
               <div className="result-card">
-                <h3>⌕ Ana Fikirler</h3>
+                <h3>⌕ Key Points</h3>
                 {result.keyPoints.length > 0 ? (
                   <ul>
                     {result.keyPoints.map((item, index) => (
@@ -316,30 +316,30 @@ ${result.missingInfo.join("\n")}
                     ))}
                   </ul>
                 ) : (
-                  <p>Bu bölüm için bilgi bulunamadı.</p>
+                  <p>No key points found.</p>
                 )}
               </div>
 
               <div className="result-card">
-                <h3>✓ Görev Listesi</h3>
+                <h3>✓ Action Items</h3>
 
                 {result.actionItems.length > 0 ? (
                   <ul>
                     {result.actionItems.map((item, index) => (
                       <li key={index}>
                         <strong>{item.task}</strong>
-                        <p>Sorumlu: {item.owner}</p>
-                        <p>Öncelik: {item.priority}</p>
+                        <p>Owner: {item.owner}</p>
+                        <p>Priority: {item.priority}</p>
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p>Belirtilmiş bir görev bulunamadı.</p>
+                  <p>No action items found.</p>
                 )}
               </div>
 
               <div className="result-card">
-                <h3>◆ Alınan Kararlar</h3>
+                <h3>◆ Decisions</h3>
 
                 {result.decisions.length > 0 ? (
                   <ul>
@@ -348,12 +348,12 @@ ${result.missingInfo.join("\n")}
                     ))}
                   </ul>
                 ) : (
-                  <p>Belirtilmiş bir karar bulunamadı.</p>
+                  <p>No decisions found.</p>
                 )}
               </div>
 
               <div className="result-card">
-                <h3>! Eksik Bilgiler</h3>
+                <h3>! Missing Info</h3>
 
                 {result.missingInfo.length > 0 ? (
                   <ul>
@@ -362,13 +362,13 @@ ${result.missingInfo.join("\n")}
                     ))}
                   </ul>
                 ) : (
-                  <p>Eksik bilgi bulunamadı.</p>
+                  <p>No missing information found.</p>
                 )}
               </div>
 
               <p className="disclaimer">
-                Bu analiz yapay zeka destekli backend servisi
-                üzerinden oluşturulmuştur.
+                This analysis was generated by the AI-powered
+                backend service.
               </p>
             </section>
           )}

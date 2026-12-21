@@ -1,20 +1,20 @@
 {
-  "summary": "Metnin 2-3 cümlelik net özeti",
+  "summary": "A clear 2-3 sentence summary of the text",
   "key_points": [
-    "ana fikir 1",
-    "ana fikir 2"
+    "main idea 1",
+    "main idea 2"
   ],
   "action_items": [
     {
-      "task": "yapilacak görev tanimi",
-      "owner": "belirtilmemiş",
+      "task": "description of the task",
+      "owner": "Not specified",
       "priority": "Medium"
     }
   ],
   "decisions": [
-    "alinan karar 1"
+    "decision 1"
   ],
   "missing_info": [
-    "metinde net olmayan veya eksik kalan bilgi"
+    "unclear or missing detail in the text"
   ]
 }

@@ -1,10 +1,10 @@
-"""Backend ile ai/ai_service.py (Gemini) arasindaki kopru.
+"""Bridge between the backend and ai/ai_service.py (Gemini).
 
-Gorevi:
-  1. Gemini servisini import etmek ve cagirmak.
-  2. Gelen cevabi frontend'in bekledigi sekle getirmek (normalize).
-  3. Hata olursa SESSIZCE yutmak yerine anlasilir bir mesajla yukari iletmek,
-     boylece frontend kullaniciya gercek sebebi gosterebilir.
+Responsibilities:
+  1. Import and call the Gemini service.
+  2. Normalize the response into the shape the frontend expects.
+  3. Instead of SILENTLY swallowing errors, raise them with a clear message
+     so the frontend can show the real cause to the user.
 """
 
 import logging
@@ -14,7 +14,7 @@ from typing import Any
 
 logger = logging.getLogger("unimind.ai")
 
-# Proje kokunu (unimind/) import yoluna ekle ki `ai.ai_service` her yerden bulunsun
+# Add the project root (unimind/) to the import path so `ai.ai_service` can be found
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
@@ -22,14 +22,14 @@ if str(PROJECT_ROOT) not in sys.path:
 _IMPORT_ERROR: Exception | None = None
 try:
     from ai.ai_service import analyze_text as _gemini_analyze_text
-except Exception as exc:  # paket eksikse veya dosyada hata varsa
+except Exception as exc:  # missing package or an error in the module
     _gemini_analyze_text = None
     _IMPORT_ERROR = exc
-    logger.error("AI servisi yuklenemedi: %s", exc)
+    logger.error("Could not load the AI service: %s", exc)
 
 
 class AIServiceError(Exception):
-    """AI analizi yapilamadiginda firlatilir. `status_code` HTTP koduna karsilik gelir."""
+    """Raised when the AI analysis cannot be performed. `status_code` maps to the HTTP status."""
 
     def __init__(self, message: str, status_code: int = 502):
         super().__init__(message)
@@ -46,10 +46,10 @@ def _clean_str_list(val: Any) -> list[str]:
 
 
 def _clean_action_items(val: Any) -> list[dict[str, str]]:
-    """action_items icindeki her ogeyi {task, owner, priority} sozlugu olarak korur.
+    """Keep every action item as a {task, owner, priority} dict.
 
-    Onceki surum bunlari str() ile metne ceviriyordu; bu yuzden frontend'de
-    item.task / item.owner / item.priority hep bos (undefined) gorunuyordu.
+    The previous version converted them to strings with str(), so the frontend
+    always showed item.task / item.owner / item.priority as empty (undefined).
     """
     if not isinstance(val, list):
         return []
@@ -73,7 +73,7 @@ def _clean_action_items(val: Any) -> list[dict[str, str]]:
 
 def normalize_analysis_output(raw: Any, fallback_text: str) -> dict[str, Any]:
     if not isinstance(raw, dict):
-        raise AIServiceError("AI servisi beklenmeyen formatta cevap dondu.")
+        raise AIServiceError("The AI service returned a response in an unexpected format.")
 
     summary = raw.get("summary")
     if not isinstance(summary, str) or not summary.strip():
@@ -94,23 +94,23 @@ def analyze_text_safe(text: str) -> dict[str, Any]:
 
     if _gemini_analyze_text is None:
         raise AIServiceError(
-            "AI servisi yuklenemedi. Backend klasorunde "
-            "'pip install -r requirements.txt' calistirin. "
-            f"(Detay: {_IMPORT_ERROR})",
+            "Could not load the AI service. Run "
+            "'pip install -r requirements.txt' in the backend folder. "
+            f"(Details: {_IMPORT_ERROR})",
             status_code=503,
         )
 
     try:
         raw_result = _gemini_analyze_text(text)
-    except EnvironmentError as exc:  # API anahtari yok
+    except EnvironmentError as exc:  # API key is missing
         raise AIServiceError(
-            "GEMINI_API_KEY tanimli degil. Proje kokunde .env dosyasi olusturup "
-            "GEMINI_API_KEY=... satirini ekleyin (.env.example'a bakin).",
+            "GEMINI_API_KEY is not set. Create a .env file in the project root "
+            "and add the line GEMINI_API_KEY=... (see .env.example).",
             status_code=503,
         ) from exc
-    except Exception as exc:  # Gemini API / ag / sema hatalari
-        logger.exception("Gemini analizi basarisiz")
-        raise AIServiceError(f"Gemini analizi basarisiz: {exc}") from exc
+    except Exception as exc:  # Gemini API / network / schema errors
+        logger.exception("Gemini analysis failed")
+        raise AIServiceError(f"Gemini analysis failed: {exc}") from exc
 
     return normalize_analysis_output(raw_result, text)
 
