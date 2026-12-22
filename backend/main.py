@@ -1,9 +1,8 @@
-from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from ai_service import analyze_with_ai_service
+from ai_service import AIServiceError, analyze_with_ai_service
 
 app = FastAPI(title="UniMind Backend API", version="0.1.0")
 
@@ -20,12 +19,18 @@ class AnalyzeRequest(BaseModel):
     text: str = Field(..., min_length=1, description="Raw input text to analyze")
 
 
+class ActionItem(BaseModel):
+    task: str
+    owner: str
+    priority: str
+
+
 class AnalyzeResponse(BaseModel):
     summary: str
-    key_points: list[Any]
-    action_items: list[Any]
-    decisions: list[Any]
-    missing_info: list[Any]
+    key_points: list[str]
+    action_items: list[ActionItem]
+    decisions: list[str]
+    missing_info: list[str]
 
 
 @app.get("/health")
@@ -44,6 +49,8 @@ def analyze_text(payload: AnalyzeRequest) -> AnalyzeResponse:
         return AnalyzeResponse(**result)
     except HTTPException:
         raise
+    except AIServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=500,

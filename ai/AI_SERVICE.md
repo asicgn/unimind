@@ -5,9 +5,9 @@ Analyzes messy lecture, meeting and project notes with the Gemini API and return
 ## Setup (PowerShell, from the repository root)
 
 ```powershell
-pip install google-genai pydantic
-$env:GEMINI_API_KEY = "your_key"
-python ai_service/ai_service.py
+pip install -r ai/requirements.txt
+$env:GEMINI_API_KEY = "your_key"   # or put it in a .env file at the repo root
+python ai/ai_service.py
 ```
 
 Never put the API key in the code or the Git repository.
@@ -15,7 +15,7 @@ Never put the API key in the code or the Git repository.
 ## Usage in the backend
 
 ```python
-from ai_service.ai_service import analyze_text
+from ai.ai_service import analyze_text
 
 result = analyze_text("Ahmet will prepare the sample SQL queries.")
 ```
